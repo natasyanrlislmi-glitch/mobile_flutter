@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 
+const _pagePadding = 16.0;
+const _fieldSpacing = 16.0;
+const _sectionSpacing = 24.0;
+const _buttonSpacing = 12.0;
+
+/// Halaman form untuk mengubah nama dan bio profil.
+///
+/// Saat disimpan, halaman ditutup dengan mengirim [Profile] baru ke halaman
+/// sebelumnya. Jika dibatalkan, hasil yang dikirim adalah `null`.
 class EditProfilePage extends StatefulWidget {
   final Profile profile;
 
@@ -31,6 +40,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
     super.dispose();
   }
 
+  /// Mengembalikan pesan error jika [value] kosong, atau `null` jika valid.
+  String? _validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Nama tidak boleh kosong';
+    }
+    return null;
+  }
+
+  InputDecoration _decorationFor(String label) {
+    return InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+    );
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -43,57 +67,62 @@ class _EditProfilePageState extends State<EditProfilePage> {
     Navigator.pop(context, updated);
   }
 
+  /// Menutup halaman tanpa hasil (hasil = null).
+  void _cancel() => Navigator.pop(context);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Profil')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(_pagePadding),
         child: Form(
           key: _formKey,
           child: Column(
             children: [
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Nama tidak boleh kosong'
-                    : null,
+                decoration: _decorationFor('Nama'),
+                validator: _validateName,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: _fieldSpacing),
               TextFormField(
                 controller: _bioController,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Bio',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: _decorationFor('Bio'),
               ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context), // hasil = null
-                      child: const Text('Batal'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _save,
-                      child: const Text('Simpan'),
-                    ),
-                  ),
-                ],
-              ),
+              const SizedBox(height: _sectionSpacing),
+              _ActionButtons(onCancel: _cancel, onSave: _save),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Baris tombol Batal dan Simpan pada form edit.
+class _ActionButtons extends StatelessWidget {
+  const _ActionButtons({required this.onCancel, required this.onSave});
+
+  final VoidCallback onCancel;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: onCancel,
+            child: const Text('Batal'),
+          ),
+        ),
+        const SizedBox(width: _buttonSpacing),
+        Expanded(
+          child: FilledButton(onPressed: onSave, child: const Text('Simpan')),
+        ),
+      ],
     );
   }
 }

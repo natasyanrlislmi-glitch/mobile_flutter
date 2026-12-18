@@ -1,3 +1,4 @@
+/// Data satu proyek yang ditampilkan pada daftar dan halaman detail.
 class Project {
   final String id;
   final String title;
@@ -12,6 +13,7 @@ class Project {
   });
 }
 
+/// Data profil pengguna (nama dan bio) yang dapat diubah lewat halaman edit.
 class Profile {
   final String name;
   final String bio;

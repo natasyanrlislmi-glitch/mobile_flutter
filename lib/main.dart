@@ -4,6 +4,7 @@ import 'pages/profile_page.dart';
 
 void main() => runApp(const MyApp());
 
+/// Widget akar aplikasi: mengatur tema dan halaman awal.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
