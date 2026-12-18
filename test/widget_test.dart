@@ -1,30 +1,59 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:state_flutter/data/dummy_data.dart';
 import 'package:state_flutter/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('ProfilePage', () {
+    testWidgets('menampilkan nama, bio, dan semua proyek', (tester) async {
+      await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(find.text(defaultProfile.name), findsOneWidget);
+      expect(find.text(defaultProfile.bio), findsOneWidget);
+      for (final project in dummyProjects) {
+        expect(find.text(project.title), findsOneWidget);
+      }
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    testWidgets('mengetuk proyek membuka halaman detail', (tester) async {
+      await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      await tester.tap(find.text(dummyProjects.first.title));
+      await tester.pumpAndSettle();
+
+      expect(find.text(dummyProjects.first.description), findsOneWidget);
+      expect(find.text('Kembali'), findsOneWidget);
+    });
+  });
+
+  group('EditProfilePage', () {
+    testWidgets('menyimpan nama baru memperbarui profil', (tester) async {
+      await tester.pumpWidget(const MyApp());
+
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Nama Baru');
+      await tester.tap(find.text('Simpan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nama Baru'), findsOneWidget);
+      expect(find.text(defaultProfile.name), findsNothing);
+    });
+
+    testWidgets('nama kosong menampilkan pesan error dan tidak menyimpan', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MyApp());
+
+      await tester.tap(find.byIcon(Icons.edit));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, '');
+      await tester.tap(find.text('Simpan'));
+      await tester.pump();
+
+      expect(find.text('Nama tidak boleh kosong'), findsOneWidget);
+      expect(find.text('Edit Profil'), findsOneWidget);
+    });
   });
 }
